@@ -153,7 +153,7 @@ Changing $h$ only moves a detector along its own trade-off between false alarms 
 \label{sec:grid}
 
 \begin{table*}[t]
-\caption{Left: $\ARL$ when the threshold is computed from a Gaussian model (target 500; lower means more false alarms). Right: CVaR of the delay (average of the worst 5\%, in samples) when every detector is tuned to $\ARL=500$; best per noise in bold. Sign-CUSUM's stepwise statistic cannot hit 500 exactly, so its achieved $\ARL$ is higher (526--1,195). Confidence intervals are in Table~\ref{tab:consolidated}.}
+\caption{Left: $\ARL$ when the threshold is computed from a Gaussian model (target 500; lower means more false alarms). Right: CVaR of the delay (average of the worst 5\%, in samples) when every detector is tuned to $\ARL=500$; best per noise in bold. Sign-CUSUM's stepwise statistic cannot hit 500 exactly, so its achieved $\ARL$ is higher (526--1,195); Table~\ref{tab:exact} shows the effect is small. Confidence intervals are in Table~\ref{tab:consolidated}.}
 \label{tab:grid}
 \centering\footnotesize
 \setlength{\tabcolsep}{3.4pt}
@@ -191,6 +191,8 @@ Table~\ref{tab:grid} (right) compares tail delay with all detectors tuned to the
 \textbf{Why this happens.} To keep false alarms at the target, a detector with unlimited updates must set $h$ above the jumps that chance spikes produce. Under impulsive noise the matched CUSUM threshold is 6.8, while Huber-CUSUM needs only 2.0. A higher threshold delays \emph{every} detection. Capping each sample's influence breaks this link. It costs a little on clean noise (CVaR 24.9 against 22.9 for SR) and gains a lot when the noise is not clean.
 
 \textbf{Compared with each detector's own Gaussian performance} (Table~\ref{tab:degr}), CUSUM's CVaR rises by 26\% under spikes and 54\% under skew, and EWMA's delay variance grows up to 73 times. Huber-CUSUM actually \emph{improves} under spikes (CVaR $-48\%$): with variance fixed at 1, rare huge spikes leave the typical sample smaller, and a capped score enjoys this without being disturbed by the spikes. Correlation worsens every detector a lot (CVaR $+132\%$ to $+276\%$).
+
+\textbf{Is the comparison exactly matched?} Not in every cell. Sign-CUSUM's statistic moves in whole steps, so its smallest threshold that meets the target overshoots it ($\ARL$ 526--1,195), and Huber-CUSUM under impulsive noise reaches 524. A detector held to fewer false alarms looks slower than it is. We therefore re-ran these cells with a \emph{randomised threshold}: use the step just below the target for a fraction $p$ of runs and the step just above for the rest, with $p$ set so the false-alarm rate is exactly $1/500$ (Table~\ref{tab:exact}, Appendix). Sign-CUSUM's CVaR falls by 0.6--8.7\% and Huber-CUSUM's impulsive CVaR by 0.2\% (12.86 to 12.83). The best detector on every noise and the 2.3$\times$ ratio are unchanged.
 
 \textbf{The ranking does not depend on the target.} Sweeping $h$ (Fig.~\ref{fig:tradeoff}) shows that under $t_3$ and impulsive noise the Huber curve is lowest for every $\ARL$ from 50 to 3,000. The delay tails (Fig.~\ref{fig:tails}) fall off twice as fast for Huber-CUSUM as for CUSUM under impulsive noise (tail rate 0.46 against 0.23).
 
@@ -525,6 +527,27 @@ GARCH & CUSUM & 500 & 10.5 [10.4, 10.6] & 26.8 [25.5, 28.2] & 5.2 & 20 & 24.8 [2
 \end{tabular}}
 \end{table*}
 
+\begin{table}[t]
+\caption{Cells whose matched threshold overshoots $\ARL=500$, re-run with a randomised threshold that hits exactly 500 (same noise as Table~\ref{tab:grid}). CVaR of delay in samples.}
+\label{tab:exact}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l l r r r@{}}
+\toprule
+Noise & Det. & Achieved $\ARL$ & CVaR there & CVaR at 500 \\
+\midrule
+Gaussian & Sign & 562 & 34.56 & 34.23 \\
+Laplace & Sign & 784 & 21.12 & 20.50 \\
+Student-t3 & Sign & 1,195 & 19.33 & 17.65 \\
+Impulsive & Huber & 524 & 12.86 & 12.83 \\
+Impulsive & Sign & 1,091 & 19.64 & 18.22 \\
+Skewed & Sign & 712 & 27.55 & 26.73 \\
+AR(1) & Sign & 634 & 80.28 & 76.94 \\
+GARCH & Sign & 526 & 35.32 & 35.09 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Block length and noise drift}
 \textbf{Block length.} Under AR(1) noise ($\phi=0.6$, records of 10,000 samples), blocks of length 1 give $\ARL=71$, the same failure as the Gaussian model, because single-sample blocks destroy the correlation. Blocks of 20--200 give 409--469 (medians over 8 records); with $\phi=0.9$, blocks of 120--200 give 488--493. A simple rule, block length $=\max(10, 5\ell)$ where $\ell$ is the first lag with $|\hat\rho_\ell|<0.1$, selects 25 and about 120 samples and gives 414 and 493.
 
@@ -623,7 +646,9 @@ Table~\ref{tab:real} shows that the Gaussian-model threshold false-alarms six ti
 Let $D$ be the delay from the change to the alarm, with the change at $\nu=1$ and the statistic started at zero.
 \begin{itemize}
 \item ADD $=\mathbb{E}[D]$; variance $\mathrm{Var}(D)$; VaR$_{0.95}$ is the 95th percentile of $D$.
-\item $\CVaR(D)$ is the mean of the largest 5\% of the simulated delays (the top 5\% of sorted values). For a continuous distribution this equals $\mathbb{E}[D\mid D\ge \mathrm{VaR}_{0.95}]$; with integer delays and ties we use the top-5\% average, which matches the variational form~\cite{rockafellar2000} $\CVaR(D)=\min_c\{c+\tfrac{1}{0.05}\mathbb{E}(D-c)^+\}$, minimised at $c=\mathrm{VaR}_{0.95}$. On CUSUM delays under Gaussian noise both forms give 23.43, with minimiser $c=19$. This form is convex in $c$; our detector selection is a discrete minimum over seven values and does not rely on convexity.
+\item $\CVaR(D)$ is defined by the Rockafellar--Uryasev formula~\cite{rockafellar2000}
+\[\CVaR(D)=\min_c\Big\{c+\tfrac{1}{0.05}\,\mathbb{E}(D-c)^+\Big\},\]
+which handles probability mass at the 95th percentile correctly; this matters because delays are integers with many ties. For an empirical sample of size $n$ with $0.05n$ an integer, this minimum equals exactly the mean of the largest $0.05n$ sorted values, which is how we compute it. All our sample sizes (2,000, 4,000, 5,000, 10,000) are multiples of 20, and on all 35 detector--noise cells of Table~\ref{tab:grid} the two agree to $10^{-14}$. The tempting shortcut $\mathbb{E}[D\mid D\ge\mathrm{VaR}_{0.95}]$ is \emph{not} used: with ties it includes more than 5\% of runs and is 0.02--1.28 lower (e.g.\ 23.05 instead of 23.43 for CUSUM under Gaussian noise). The formula is convex in $c$; our detector selection is a discrete minimum over seven values and does not rely on convexity.
 \item Tail rate $r=\ln 10/(q_{0.99}-q_{0.90})$, assuming $P(D>d)\approx Ce^{-rd}$ between the 90th and 99th percentiles. This is motivated by renewal theory (after the change the statistic is a random walk with positive drift) and is only approximate for heavy-tailed or dependent noise; Fig.~\ref{fig:tails} supports it visually.
 \item Entropic risk $\rho_\gamma(D)=\gamma^{-1}\log\mathbb{E}e^{\gamma D}$ with $\gamma=0.05$~\cite{poor1998}. Its Monte Carlo estimate is reliable only if $r>2\gamma$, so we report it only where $\hat r>0.1$ (a heuristic check, since $\hat r$ is itself estimated).
 \end{itemize}

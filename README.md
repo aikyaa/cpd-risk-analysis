@@ -23,7 +23,7 @@ Team: Aikya (2023102062), Kaamya (2023102034), Indira (2023102070), Hasitha (202
 | Path | Contents |
 |---|---|
 | `code/cpdrisk/` | noise models, detectors, threshold calibration, risk metrics, Method C |
-| `code/exp*.py` | experiments (exp1–6 match the notebooks; exp7 audits the false-alarm estimator, the bootstrap coverage and the correlation results) |
+| `code/exp*.py` | experiments (exp1–6 match the notebooks; exp7 audits the false-alarm estimator, the bootstrap coverage and the correlation results; exp8 checks the matched comparison with a randomised threshold that hits ARL2FA = 500 exactly) |
 | `code/tests/` | correctness checks for detectors, calibration and metrics |
 | `notebooks/` | the three project notebooks with outputs |
 | `notebooks/supplementary/` | extra experiments not in the main analysis |
