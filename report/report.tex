@@ -21,7 +21,7 @@ Code, notebooks and results: \repo}}
 \maketitle
 
 \begin{abstract}
-Change detectors such as CUSUM watch a data stream and raise an alarm when its mean shifts. Their alarm threshold is usually computed from a Gaussian noise model, and they are usually judged by their average delay. Real noise is often heavy-tailed, spiky, skewed or correlated, and the average delay hides the rare long delays that cause missed deadlines. We compare five detectors on seven noise models and judge them by the whole delay distribution, using eight risk measures with confidence intervals. Thresholds computed from a Gaussian model give up to 8.6 times more false alarms than intended. When all detectors are tuned to the same false-alarm rate, Huber-CUSUM, which caps how much any single sample can move its statistic, cuts the average of the worst 5\% of delays (CVaR) by up to 2.3 times. Correlated noise slows all five detectors by a similar amount. Learning the threshold by resampling a recorded quiet stretch (block bootstrap) puts 98\% of thresholds within a factor of two of the target with 5,000 samples, for the four noise models tested. A nominal 95\% bootstrap upper bound only reaches 89\% coverage, and we show why. Finally, choosing one of seven detector configurations from a single quiet record by its estimated CVaR lands within about 2\% of the best of those seven on every noise model. A check on 29 real data streams, with artificially injected shifts, confirms that model-based thresholds fail. All results are for mean shifts of known size.
+Change detectors such as CUSUM watch a data stream and raise an alarm when its mean shifts. Their alarm threshold is usually computed from a Gaussian noise model, and they are usually judged by their average delay. Real noise is often heavy-tailed, spiky, skewed or correlated, and the average delay hides the rare long delays that cause missed deadlines. We compare five detectors on seven noise models and judge them by the whole delay distribution, using eight risk measures, with bootstrap confidence intervals for the main ones. Thresholds computed from a Gaussian model give up to 8.6 times more false alarms than intended. When all detectors are tuned to the same false-alarm rate, Huber-CUSUM, which caps how much any single sample can move its statistic, cuts the average of the worst 5\% of delays (CVaR) by up to 2.3 times. Correlated noise slows all five detectors, with little change in their order. Learning the threshold by resampling a recorded quiet stretch (block bootstrap) puts 98\% of thresholds within a factor of two of the target with 5,000 samples, for the four noise models tested. A nominal 95\% bootstrap upper bound only reaches 89\% coverage, and we show why. Finally, choosing one of seven detector configurations from a single quiet record by its estimated CVaR lands within about 2\% of the best of those seven on every noise model. A check on 29 real data streams, with artificially injected shifts, confirms that model-based thresholds fail. All results are for mean shifts of known size.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,7 +70,7 @@ Before the change, each sample is pure noise with mean 0 and variance 1. From th
 Table~\ref{tab:det} lists the five detectors. The key difference is \emph{how much one sample can move the statistic}. In CUSUM, SR and EWMA a single large sample can move it by any amount. Huber-CUSUM clips each sample's contribution at $\pm c$, and Sign-CUSUM uses only whether the sample is above or below the midpoint. CUSUM and SR are built for Gaussian noise, so under other noise they are misspecified and their optimality no longer holds.
 
 \begin{table}[t]
-\caption{The five detectors (shift $\theta=1$). Each alarms when its statistic reaches $h$. $[\cdot]_{-c}^{c}$ clips a value to $[-c,c]$.}
+\caption{The five detectors (shift $\theta=1$). Each alarms when its statistic reaches $h$. $[\cdot]_{-c}^{c}$ clips a value to $[-c,c]$; we use $c=1$ in the main comparison. SR alarms when $\log R$ reaches $h$.}
 \label{tab:det}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -88,7 +88,7 @@ Sign & $W \leftarrow \max(0,\,W + \mathrm{sign}(x-\tfrac12))$ & $\pm1$ \\
 \end{table}
 
 \subsection{Risk measures}
-For each detector and noise we simulate thousands of changes and look at the whole distribution of the delay $D$. We report eight measures, each with a 95\% bootstrap confidence interval:
+For each detector and noise we simulate thousands of changes and look at the whole distribution of the delay $D$. We report eight measures, with 95\% bootstrap confidence intervals for ADD, variance and CVaR:
 \begin{itemize}
 \item \textbf{ADD}, the average delay, and its \textbf{variance} and \textbf{standard deviation};
 \item \textbf{VaR$_{95}$}, the delay exceeded in only 5\% of cases;
@@ -153,7 +153,7 @@ Changing $h$ only moves a detector along its own trade-off between false alarms 
 \label{sec:grid}
 
 \begin{table*}[t]
-\caption{Left: $\ARL$ when the threshold is computed from a Gaussian model (target 500; lower means more false alarms). Right: CVaR of the delay (average of the worst 5\%, in samples) when every detector is tuned to $\ARL=500$; best per noise in bold. Confidence intervals are in Table~\ref{tab:consolidated}.}
+\caption{Left: $\ARL$ when the threshold is computed from a Gaussian model (target 500; lower means more false alarms). Right: CVaR of the delay (average of the worst 5\%, in samples) when every detector is tuned to $\ARL=500$; best per noise in bold. Sign-CUSUM's stepwise statistic cannot hit 500 exactly, so its achieved $\ARL$ is higher (526--1,195). Confidence intervals are in Table~\ref{tab:consolidated}.}
 \label{tab:grid}
 \centering\footnotesize
 \setlength{\tabcolsep}{3.4pt}
@@ -174,8 +174,8 @@ Sign-CUSUM & 562 & 2,428 & 4,374 & 3,699 & 13,220 & 70 & 526 && 34.6 & 21.1 & 19
 
 Table~\ref{tab:grid} (left) shows what happens when the threshold is computed from a Gaussian model. On Gaussian noise every detector is close to the target of 500, as it should be. On the other noises:
 \begin{itemize}
-\item CUSUM, SR and EWMA false-alarm \textbf{1.3--4.2 times too often} on heavy-tailed, spiky or skewed noise (e.g.\ CUSUM: 118 under skew). Their unlimited updates let rare large samples push the statistic over $h$.
-\item Huber- and Sign-CUSUM err in the \textbf{safe direction} ($\ARL$ 1,361--13,220): they raise fewer false alarms than planned, but react later than they could.
+\item CUSUM, SR and EWMA false-alarm \textbf{1.4--4.2 times too often} on heavy-tailed, spiky or skewed noise (e.g.\ CUSUM: 118 under skew). Their unlimited updates let rare large samples push the statistic over $h$.
+\item On the same noises, Huber- and Sign-CUSUM err in the \textbf{safe direction} ($\ARL$ 1,361--13,220): they raise fewer false alarms than planned, but react later than they could.
 \item Under correlated noise \textbf{every} detector false-alarms 6.6--8.6 times too often ($\ARL$ 58--76), because correlated samples drift together in one direction.
 \end{itemize}
 \textbf{Inference:} the threshold has to come from the data, not from a Gaussian model.
@@ -190,7 +190,7 @@ Table~\ref{tab:grid} (right) compares tail delay with all detectors tuned to the
 
 \textbf{Why this happens.} To keep false alarms at the target, a detector with unlimited updates must set $h$ above the jumps that chance spikes produce. Under impulsive noise the matched CUSUM threshold is 6.8, while Huber-CUSUM needs only 2.0. A higher threshold delays \emph{every} detection. Capping each sample's influence breaks this link. It costs a little on clean noise (CVaR 24.9 against 22.9 for SR) and gains a lot when the noise is not clean.
 
-\textbf{Compared with each detector's own Gaussian performance} (Table~\ref{tab:degr}), CUSUM's CVaR rises by 26\% under spikes and 54\% under skew, and EWMA's delay variance grows up to 73 times. Huber-CUSUM actually \emph{improves} under spikes (CVaR $-48\%$): with variance fixed at 1, rare huge spikes leave the typical sample smaller, and a capped score enjoys this without being disturbed by the spikes. Correlation worsens every detector by a similar amount (CVaR $+132\%$ to $+276\%$).
+\textbf{Compared with each detector's own Gaussian performance} (Table~\ref{tab:degr}), CUSUM's CVaR rises by 26\% under spikes and 54\% under skew, and EWMA's delay variance grows up to 73 times. Huber-CUSUM actually \emph{improves} under spikes (CVaR $-48\%$): with variance fixed at 1, rare huge spikes leave the typical sample smaller, and a capped score enjoys this without being disturbed by the spikes. Correlation worsens every detector a lot (CVaR $+132\%$ to $+276\%$).
 
 \textbf{The ranking does not depend on the target.} Sweeping $h$ (Fig.~\ref{fig:tradeoff}) shows that under $t_3$ and impulsive noise the Huber curve is lowest for every $\ARL$ from 50 to 3,000. The delay tails (Fig.~\ref{fig:tails}) fall off twice as fast for Huber-CUSUM as for CUSUM under impulsive noise (tail rate 0.46 against 0.23).
 
@@ -222,12 +222,12 @@ Fig.~\ref{fig:sens} changes one factor at a time (numbers in Table~\ref{tab:sens
 \label{fig:threshold}
 \end{figure*}
 
-With the Gaussian model, CUSUM's true $\ARL$ is 500, 334, 69 and 330 on Gaussian, $t_3$, AR(1) and GARCH noise. With 10,000 quiet samples, Algorithm~B gives 295--944 on all four, because the resampled blocks carry the real tails and correlation.
+In this experiment's own evaluation, the Gaussian-model CUSUM threshold gives a true $\ARL$ of 500, 334, 69 and 330 on Gaussian, $t_3$, AR(1) and GARCH noise (Table~\ref{tab:grid} comes from a separate simulation, hence slightly different values). With 10,000 quiet samples, Algorithm~B gives 295--944 on all four, because the resampled blocks carry the real tails and correlation.
 
 \textbf{How much quiet data?} (Fig.~\ref{fig:threshold}a,b). The share of learned thresholds within a factor of 2 of the target is 46\% with 500 samples, 68\% with 1,000, 84\% with 2,000, 98\% with 5,000 and 100\% with 10,000. False alarms are caused by rare events, so the record must contain many of them; a useful rule is 10--20 times the target $\ARL$. This holds for the four noises tested, including moderate correlation. Stronger correlation needs longer records and longer blocks (Appendix).
 
 \begin{table}[t]
-\caption{Bootstrap bound: share of records whose threshold meets $\ARL\ge500$ (``coverage''), and the extra average delay it costs (four noises, 20 records each).}
+\caption{Bootstrap bound: share of records whose threshold meets $\ARL\ge500$ (``coverage''), and the median extra average delay it costs (four noises, 20 records each).}
 \label{tab:bound}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -260,7 +260,7 @@ Both are known weaknesses of the bootstrap for rare events and dependent data~\c
 \end{figure*}
 
 \begin{table}[t]
-\caption{Method C: true CVaR of the chosen configuration (median over 10 records, with 95\% CI), the best of the seven, always-CUSUM, and the most frequent choice.}
+\caption{Method C: true CVaR of the chosen configuration (median over 10 records, with 95\% CI), the best of the seven, always-CUSUM (from the Method C runs, a separate simulation from Table~\ref{tab:grid}), and the most frequent choice.}
 \label{tab:design}
 \centering\scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -283,7 +283,7 @@ Here ``best'' is the configuration with the lowest true CVaR among the seven, fo
 
 \textbf{Why it works.} The CVaR estimated from the quiet record is accurate (Fig.~\ref{fig:design}b): median error 3.0\%, and the ranking of the seven configurations agrees with the true ranking (average rank correlation 0.97, perfect in 57\% of records). The chosen detectors keep false alarms near the target (median $\ARL$ 489).
 
-\textbf{A lesson about constraints.} An early version of our threshold search returned the middle of its final interval. For Sign-CUSUM, whose statistic moves in whole steps, this landed one step \emph{below} the target ($\ARL=169$ under skew), and Method~C chose it in 6 of 10 records, because more false alarms give shorter delays. Returning the smallest $h$ that truly meets the target fixed this. \textbf{Inference:} any automatic selection will exploit a configuration that quietly breaks the false-alarm limit, so the limit must be enforced strictly.
+\textbf{A lesson about constraints.} An early version of our threshold search returned the middle of its final interval. For Sign-CUSUM, whose statistic moves in whole steps, this could land one step \emph{below} the target, and in our development runs Method~C then tended to choose it, because more false alarms give shorter delays. Returning the smallest $h$ that truly meets the target fixed this. \textbf{Inference:} any automatic selection will exploit a configuration that quietly breaks the false-alarm limit, so the limit must be enforced strictly.
 
 \subsection{Real-data check (injected shifts)}
 On the 29 real streams (Table~\ref{tab:real}, Appendix), the Gaussian-model threshold false-alarms six times too often (pooled $\ARL$ 33 against a target of 200). Learned thresholds help: the median $\ARL$ rises from 56 to 88 for CUSUM, 120 for Huber-CUSUM and 143 for Method~C, and Method~C also has the shortest tail delay (CVaR 16.5). But no method reaches the target. The streams are strongly correlated and heavy-tailed, and their quiet halves are short (about 1,770 samples), below the 5,000 samples we found necessary. \textbf{Inference:} real data confirm that model-based thresholds fail; they do not yet validate the learned thresholds.
@@ -526,7 +526,7 @@ GARCH & CUSUM & 500 & 10.5 [10.4, 10.6] & 26.8 [25.5, 28.2] & 5.2 & 20 & 24.8 [2
 \end{table*}
 
 \subsection{Block length and noise drift}
-\textbf{Block length.} Under AR(1) noise ($\phi=0.6$, records of 10,000 samples), blocks of length 1 give $\ARL=71$, the same failure as the Gaussian model, because single-sample blocks destroy the correlation. Blocks of 20--200 give 409--469; with $\phi=0.9$, about 200 are needed (488). A simple rule, block length $=\max(10, 5\ell)$ where $\ell$ is the first lag with $|\hat\rho_\ell|<0.1$, selects 25 and about 120 samples and gives 414 and 493.
+\textbf{Block length.} Under AR(1) noise ($\phi=0.6$, records of 10,000 samples), blocks of length 1 give $\ARL=71$, the same failure as the Gaussian model, because single-sample blocks destroy the correlation. Blocks of 20--200 give 409--469 (medians over 8 records); with $\phi=0.9$, blocks of 120--200 give 488--493. A simple rule, block length $=\max(10, 5\ell)$ where $\ell$ is the first lag with $|\hat\rho_\ell|<0.1$, selects 25 and about 120 samples and gives 414 and 493.
 
 \textbf{Noise drift.} With $h$ fixed after calibration, a 10\% rise in the noise standard deviation halves $\ARL$ (507 to 247), and a 20\% rise cuts it to 139. The noise scale must therefore be monitored, and $h$ relearned when it drifts.
 
@@ -623,7 +623,7 @@ Table~\ref{tab:real} shows that the Gaussian-model threshold false-alarms six ti
 Let $D$ be the delay from the change to the alarm, with the change at $\nu=1$ and the statistic started at zero.
 \begin{itemize}
 \item ADD $=\mathbb{E}[D]$; variance $\mathrm{Var}(D)$; VaR$_{0.95}$ is the 95th percentile of $D$.
-\item $\CVaR(D)=\mathbb{E}[D\mid D\ge \mathrm{VaR}_{0.95}]$, the mean of the worst 5\%. Equivalently~\cite{rockafellar2000}, $\CVaR(D)=\min_c\{c+\tfrac{1}{0.05}\mathbb{E}(D-c)^+\}$, minimised at $c=\mathrm{VaR}_{0.95}$. On CUSUM delays under Gaussian noise both forms give 23.43, with minimiser $c=19$. This form is convex in $c$; our detector selection is a discrete minimum over seven values and does not rely on convexity.
+\item $\CVaR(D)$ is the mean of the largest 5\% of the simulated delays (the top 5\% of sorted values). For a continuous distribution this equals $\mathbb{E}[D\mid D\ge \mathrm{VaR}_{0.95}]$; with integer delays and ties we use the top-5\% average, which matches the variational form~\cite{rockafellar2000} $\CVaR(D)=\min_c\{c+\tfrac{1}{0.05}\mathbb{E}(D-c)^+\}$, minimised at $c=\mathrm{VaR}_{0.95}$. On CUSUM delays under Gaussian noise both forms give 23.43, with minimiser $c=19$. This form is convex in $c$; our detector selection is a discrete minimum over seven values and does not rely on convexity.
 \item Tail rate $r=\ln 10/(q_{0.99}-q_{0.90})$, assuming $P(D>d)\approx Ce^{-rd}$ between the 90th and 99th percentiles. This is motivated by renewal theory (after the change the statistic is a random walk with positive drift) and is only approximate for heavy-tailed or dependent noise; Fig.~\ref{fig:tails} supports it visually.
 \item Entropic risk $\rho_\gamma(D)=\gamma^{-1}\log\mathbb{E}e^{\gamma D}$ with $\gamma=0.05$~\cite{poor1998}. Its Monte Carlo estimate is reliable only if $r>2\gamma$, so we report it only where $\hat r>0.1$ (a heuristic check, since $\hat r$ is itself estimated).
 \end{itemize}
