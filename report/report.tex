@@ -325,12 +325,12 @@ We studied five change detectors under seven noise models and judged them by the
 \textbf{Future work:} detectors for shifts of unknown size (GLR and mixture CUSUM~\cite{tartakovsky2014}); detecting changes in variance and correlation; thresholds that adapt online as the noise drifts; a corrected bootstrap or conformal calibration~\cite{vovk2024} for guaranteed coverage; and validation on data with real, labelled changes.
 
 \section*{Contributions and AI Usage Declaration}
-\textbf{Contributions.} The work was split equally among the four members.
+\textbf{Contributions.}
 \begin{itemize}
-\item \textbf{Aikya (2023102062):} problem formulation, noise models and detector implementations, Gaussian-model false-alarm study, unit tests.
-\item \textbf{Kaamya (2023102034):} risk measures and bootstrap intervals, delay comparison at matched false-alarm rate, severity study.
-\item \textbf{Indira (2023102070):} threshold learning by block bootstrap, coverage and estimator audit, Method~C.
-\item \textbf{Hasitha (2023102072):} literature review and positioning, real-data check on NAB, limitations, integration of report and slides.
+\item \textbf{Aikya (2023102062):} problem set-up; the seven noise models (including the AR(1) and GARCH generators); the five detector implementations; unit tests; the Gaussian-model false-alarm experiment.
+\item \textbf{Kaamya (2023102034):} the eight risk measures and their bootstrap intervals; the matched-threshold delay comparison and trade-off curves; the severity study; the exact-ARL check with randomised thresholds.
+\item \textbf{Indira (2023102070):} block-bootstrap threshold learning (Algorithm B); the data-requirement and bootstrap-bound experiments; the coverage and estimator audit; Method~C design and evaluation.
+\item \textbf{Hasitha (2023102072):} literature review and positioning; the NAB real-data pipeline and injected-shift experiments; block-length and noise-drift experiments; the correlation (AR-whitening) supplementary study.
 \end{itemize}
 Code, notebooks and results: \repo.
 
