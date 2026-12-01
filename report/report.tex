@@ -325,12 +325,12 @@ We studied five change detectors under seven noise models and judged them by the
 \textbf{Future work:} detectors for shifts of unknown size (GLR and mixture CUSUM~\cite{tartakovsky2014}); detecting changes in variance and correlation; thresholds that adapt online as the noise drifts; a corrected bootstrap or conformal calibration~\cite{vovk2024} for guaranteed coverage; and validation on data with real, labelled changes.
 
 \section*{Contributions and AI Usage Declaration}
-\textbf{Contributions.}
+\textbf{Contributions.} All four members contributed equally, each across literature, implementation, experiments, analysis, writing and presentation.
 \begin{itemize}
-\item \textbf{Aikya (2023102062):} problem set-up; the seven noise models (including the AR(1) and GARCH generators); the five detector implementations; unit tests; the Gaussian-model false-alarm experiment.
-\item \textbf{Kaamya (2023102034):} the eight risk measures and their bootstrap intervals; the matched-threshold delay comparison and trade-off curves; the severity study; the exact-ARL check with randomised thresholds.
-\item \textbf{Indira (2023102070):} block-bootstrap threshold learning (Algorithm B); the data-requirement and bootstrap-bound experiments; the coverage and estimator audit; Method~C design and evaluation.
-\item \textbf{Hasitha (2023102072):} literature review and positioning; the NAB real-data pipeline and injected-shift experiments; block-length and noise-drift experiments; the correlation (AR-whitening) supplementary study.
+\item \textbf{Aikya (2023102062):} literature on change-detection theory (CUSUM, Shiryaev--Roberts, EWMA); implemented the noise models and detectors; ran the Gaussian-threshold false-alarm study; wrote the unit tests; wrote the Introduction and Methodology.
+\item \textbf{Kaamya (2023102034):} literature on risk measures and risk-sensitive detection; implemented the risk metrics and bootstrap intervals; ran the matched delay comparison and the exact-ARL check; carried out the severity study and trade-off analysis; wrote Results A--C.
+\item \textbf{Indira (2023102070):} literature on bootstrap and data-driven thresholds; implemented the threshold search, false-alarm estimator and block bootstrap; ran the data-requirement, bootstrap-bound, block-length and drift experiments; carried out the coverage and estimator audit; wrote Results D and the Appendix.
+\item \textbf{Hasitha (2023102072):} literature on robust detectors and benchmarks, and the positioning of the work; implemented Method~C and the NAB data pipeline; ran the Method~C evaluation and the real-data check; verified the references and cross-checked the reported numbers; wrote Related Work, Results E--F and the Discussion.
 \end{itemize}
 Code, notebooks and results: \repo.
 
